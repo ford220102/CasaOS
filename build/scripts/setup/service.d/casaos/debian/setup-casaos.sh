@@ -22,11 +22,11 @@ CONF_FILE=${CONF_PATH}/${APP_NAME}.conf
 CONF_FILE_SAMPLE=${CONF_PATH}/${APP_NAME}.conf.sample
 
 
-if [ -f "${OLD_CONF_PATH}" ]; then
+if [[ -f "${OLD_CONF_PATH}" ]]; then
     echo "copy old conf"
     cp "${OLD_CONF_PATH}" "${CONF_FILE}"
 fi
-if [ ! -f "${CONF_FILE}" ]; then
+if [[ ! -f "${CONF_FILE}" ]]; then
     echo "Initializing config file..."
     cp -v "${CONF_FILE_SAMPLE}" "${CONF_FILE}"
 fi

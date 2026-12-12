@@ -2,9 +2,9 @@
 
 # 获取系统信息
 GetSysInfo() {
-  if [ -s "/etc/redhat-release" ]; then
+  if [[ -s "/etc/redhat-release" ]]; then
     SYS_VERSION=$(cat /etc/redhat-release)
-  elif [ -s "/etc/issue" ]; then
+  elif [[ -s "/etc/issue" ]]; then
     SYS_VERSION=$(cat /etc/issue)
   fi
   SYS_INFO=$(uname -a)
@@ -19,12 +19,12 @@ GetSysInfo() {
 
 #获取网卡信息
 GetNetCard() {
-  if [ "$1" == "1" ]; then
-    if [ -d "/sys/devices/virtual/net" ]; then
+  if [[ "$1" == "1" ]]; then
+    if [[ -d "/sys/devices/virtual/net" ]]; then
       ls /sys/devices/virtual/net
     fi
   else
-    if [ -d "/sys/devices/virtual/net" ] && [ -d "/sys/class/net" ]; then
+    if [[ -d "/sys/devices/virtual/net" ]] && [[ -d "/sys/class/net" ]]; then
       ls /sys/class/net/ | grep -v "$(ls /sys/devices/virtual/net/)" -w
     fi
   fi
@@ -38,7 +38,7 @@ GetTimeZone(){
 #查看网卡状态
 #param 网卡名称
 CatNetCardState() {
-  if [ -e "/sys/class/net/$1/operstate" ]; then
+  if [[ -e "/sys/class/net/$1/operstate" ]]; then
     cat /sys/class/net/$1/operstate
   fi
 }
@@ -55,8 +55,8 @@ GetDockerRootDir() {
 #删除安装应用文件夹
 #param 需要删除的文件夹路径
 DelAppConfigDir() {
-  if [ -d $1 ]; then
-    rm -fr $1
+  if [[ -d "$1" ]]; then
+    rm -fr -- "$1"
   fi
 }
 
@@ -70,13 +70,13 @@ GetLocalJoinNetworks() {
 #param 需要格式化的目录 /dev/sda1
 #param 格式
 FormatDisk() {
-  if [ "$2" == "fat32" ]; then
+  if [[ "$2" == "fat32" ]]; then
     mkfs.vfat -F 32 $1
-  elif [ "$2" == "ntfs" ]; then
+  elif [[ "$2" == "ntfs" ]]; then
     mkfs.ntfs $1
-  elif [ "$2" == "ext4" ]; then
+  elif [[ "$2" == "ext4" ]]; then
     mkfs.ext4 -m 1 -F $1
-  elif [ "$2" == "exfat" ]; then
+  elif [[ "$2" == "exfat" ]]; then
     mkfs.exfat $1
   else
     mkfs.ext4 -m 1 -F $1
@@ -148,7 +148,7 @@ AutoRemoveUnuseDir() {
     mountStr=$(mountpoint $path)
     notMountpoint="is not a mountpoint"
     if [[ $mountStr =~ $notMountpoint ]]; then
-      if [ "$(ls -A $path)" = "" ]; then
+      if [[ "$(ls -A $path)" = "" ]]; then
         rm -fr $path
       else
         echo "$path is not empty"
@@ -170,7 +170,7 @@ do_mount() {
   # See if this drive is already mounted, and if so where
   MOUNT_POINT=$(lsblk -o name,mountpoint | grep ${DEVICE} | awk '{print $2}')
 
-  if [ -n "${MOUNT_POINT}" ]; then
+  if [[ -n "${MOUNT_POINT}" ]]; then
     ${log} "Warning: ${DEVICE} is already mounted at ${MOUNT_POINT}"
     exit 1
   fi
@@ -186,7 +186,7 @@ do_mount() {
   DEV_LABEL="${LABEL}"
 
   # Use the device name in case the drive doesn't have label
-  if [ -z ${DEV_LABEL} ]; then
+  if [[ -z ${DEV_LABEL} ]]; then
     DEV_LABEL="${DEVBASE}"
   fi
 
@@ -232,7 +232,7 @@ do_umount() {
     /bin/kill -9 $(lsof ${MOUNT_POINT})
     umount -l ${DEVICE}
     ${log} "Unmounted ${DEVICE} from ${MOUNT_POINT}"
-    if [ "`ls -A ${MOUNT_POINT}`" = "" ]; then
+    if [[ "`ls -A ${MOUNT_POINT}`" = "" ]]; then
       /bin/rm -fr "${MOUNT_POINT}"
     fi
     
@@ -247,11 +247,11 @@ PackageDocker() {
   docker="/mnt/casa_docker"
   #判断目录docker存在不存在则创建,存在检查是否为空
 
-  if [ ! -d "$docker" ]; then
+  if [[ ! -d "$docker" ]]; then
     mkdir ${docker}
   fi
 
-  if [ "$(ls -A $docker)" = "" ]; then
+  if [[ "$(ls -A $docker)" = "" ]]; then
     echo "$docker count is 0"
   else
     mkdir ${docker}_bak
@@ -270,7 +270,7 @@ PackageDocker() {
   systemctl stop docker
   cp -r /var/lib/docker/* ${docker}/
   #5在/etc/docker写入daemon.json(需要检查)
-  if [ -d "$daemon" ]; then
+  if [[ -d "$daemon" ]]; then
     mv -r $daemon ${daemon}.bak
   fi
   echo "{\"data-root\": \"$docker\"}" >$daemon

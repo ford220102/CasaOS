@@ -21,11 +21,11 @@ __error() {
 }
 
 __is_version_gt() {
-    test "$(echo "$@" | tr " " "\n" | sort -V | head -n 1)" != "$1"
+    [[ "$(echo "$@" | tr " " "\n" | sort -V | head -n 1)" != "$1" ]]
 }
 __normalize_version() {
     local version
-    if [ "${1::1}" = "v" ]; then
+    if [[ "${1::1}" = "v" ]]; then
         version="${1:1}"
     else
         version="${1}"
@@ -41,15 +41,15 @@ __is_migration_needed() {
     version1=$(__normalize_version "${1}")
     version2=$(__normalize_version "${2}")
 
-    if [ "${version1}" = "${version2}" ]; then
+    if [[ "${version1}" = "${version2}" ]]; then
         return 1
     fi
 
-    if [ "CURRENT_VERSION_NOT_FOUND" = "${version1}" ]; then
+    if [[ "CURRENT_VERSION_NOT_FOUND" = "${version1}" ]]; then
         return 1
     fi
 
-    if [ "LEGACY_WITHOUT_VERSION" = "${version1}" ]; then
+    if [[ "LEGACY_WITHOUT_VERSION" = "${version1}" ]]; then
         return 0
     fi
 
@@ -60,7 +60,7 @@ __get_download_domain(){
     local region
     # Use ipconfig.io/country and https://ifconfig.io/country_code to get the country code
     region=$(curl --connect-timeout 2 -s ipconfig.io/country || echo "")
-    if [ "${region}" = "" ]; then
+    if [[ "${region}" = "" ]]; then
        region=$(curl --connect-timeout 2 -s https://ifconfig.io/country_code || echo "")
     fi
     if [[ "${region}" = "China" ]] || [[ "${region}" = "CN" ]]; then
@@ -94,7 +94,7 @@ __info_done "SOURCE_VERSION: ${SOURCE_VERSION}"
 
 NEED_MIGRATION=$(__is_migration_needed "${CURRENT_VERSION}" "${SOURCE_VERSION}" && echo "true" || echo "false")
 
-if [ "${NEED_MIGRATION}" = "false" ]; then
+if [[ "${NEED_MIGRATION}" = "false" ]]; then
     __info_done "Migration is not needed."
     exit 0
 fi
@@ -123,7 +123,7 @@ __info "ARCH: ${ARCH}"
 
 MIGRATION_SERVICE_DIR=${1}
 
-if [ -z "${MIGRATION_SERVICE_DIR}" ]; then
+if [[ -z "${MIGRATION_SERVICE_DIR}" ]]; then
     MIGRATION_SERVICE_DIR=${BUILD_PATH}/scripts/migration/service.d/${APP_NAME}
 fi
 MIGRATION_LIST_FILE=${MIGRATION_SERVICE_DIR}/migration.list
@@ -136,7 +136,7 @@ CURRENT_VERSION_FOUND="false"
 # - "v0.3.5" is the current version installed on this host
 # - "<url>" is the url of the migration tool
 while read -r VERSION_PAIR; do
-    if [ -z "${VERSION_PAIR}" ]; then
+    if [[ -z "${VERSION_PAIR}" ]]; then
         continue
     fi
 
@@ -146,16 +146,16 @@ while read -r VERSION_PAIR; do
     # obtain "<url>" from "v0.3.5 <url>"
     URL=$(eval echo "${VERSION_PAIR}" | cut -d' ' -f2)
 
-    if [ "${CURRENT_VERSION}" = "${VER1// /}" ] || [ "${CURRENT_VERSION}" = "LEGACY_WITHOUT_VERSION" ]; then
+    if [[ "${CURRENT_VERSION}" = "${VER1// /}" ]] || [[ "${CURRENT_VERSION}" = "LEGACY_WITHOUT_VERSION" ]]; then
         CURRENT_VERSION_FOUND="true"
     fi
 
-    if [ "${CURRENT_VERSION_FOUND}" = "true" ]; then
+    if [[ "${CURRENT_VERSION_FOUND}" = "true" ]]; then
         MIGRATION_PATH+=("${URL// /}")
     fi
 done <"${MIGRATION_LIST_FILE}"
 
-if [ ${#MIGRATION_PATH[@]} -eq 0 ]; then
+if [[ ${#MIGRATION_PATH[@]} -eq 0 ]]; then
     __warning "No migration path found from ${CURRENT_VERSION} to ${SOURCE_VERSION}"
     exit 0
 fi
@@ -166,7 +166,7 @@ pushd "${MIGRATION_SERVICE_DIR}"
     for URL in "${MIGRATION_PATH[@]}"; do
         MIGRATION_TOOL_FILE=$(basename "${URL}")
 
-        if [ -f "${MIGRATION_TOOL_FILE}" ]; then
+        if [[ -f "${MIGRATION_TOOL_FILE}" ]]; then
             __info "Migration tool ${MIGRATION_TOOL_FILE} exists. Skip downloading."
             continue
         fi
