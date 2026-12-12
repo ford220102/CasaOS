@@ -9,4 +9,8 @@
 ### 
 
 
-curl -fsSL https://raw.githubusercontent.com/IceWhaleTech/get/main/update.sh | bash
+set -o errexit
+update_script=$(mktemp)
+trap 'rm -f -- "$update_script"' EXIT
+curl --proto '=https' --proto-redir '=https' -fsSL -o "$update_script" https://raw.githubusercontent.com/IceWhaleTech/get/main/update.sh
+bash "$update_script"
