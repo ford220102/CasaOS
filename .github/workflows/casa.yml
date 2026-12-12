@@ -78,10 +78,12 @@ jobs:
           node-version: '14'
           
       - name: Build frontend with nodejs and yarn
+        env:
+          YARN_ENABLE_SCRIPTS: "false"
         run: |
           cd UI
           ls
-          yarn install
+          yarn install --frozen-lockfile --ignore-scripts
           yarn build
 
       - name: list work
@@ -110,9 +112,9 @@ jobs:
 
       - name: Pack builds
         run: |
-          wget $PACK_SH_URL
-          chmod +x $PACK_SH
-          ./$PACK_SH
+          curl --proto "=https" --proto-redir "=https" --fail --silent --show-error --location --output "$PACK_SH" "$PACK_SH_URL"
+          chmod +x "$PACK_SH"
+          "./$PACK_SH"
           echo "::set-output name=status::success"
       - name: list work
         run: ls

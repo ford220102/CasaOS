@@ -84,9 +84,13 @@ jobs:
 
       - name: copy tar to target host
         shell: bash
+        env:
+          SSHPASS: ${{ secrets.ssh_password }}
         run: |
-          sshpass -p "${{ secrets.ssh_password }}" scp -r -o StrictHostKeyChecking=no -P 22 ./dist/*.gz root@10.147.18.11:/var/www/download
+          sshpass -e scp -r -o StrictHostKeyChecking=no -P 22 ./dist/*.gz root@10.147.18.11:/var/www/download
           echo "ping success"
       - name: send message
+        env:
+          ROBOT_URL: ${{ secrets.SSH_ROBOT_URL }}
         run: |
-          curl -X POST -H "Content-Type: application/json" -d '{"msg_type":"text","content":{"text":"CasaOS updated"}}'  ${{ secrets.SSH_ROBOT_URL }}
+          curl --proto "=https" --fail --silent --show-error -X POST -H "Content-Type: application/json" -d '{"msg_type":"text","content":{"text":"CasaOS updated"}}'  "$ROBOT_URL"
