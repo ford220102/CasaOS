@@ -42,7 +42,7 @@ jobs:
           go-version: 'stable'
           
       - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@v4
+        uses: goreleaser/goreleaser-action@5fdedb94abba051217030cc86d4523cf3f02243d # v4
         with:
           # either 'goreleaser' (default) or 'goreleaser-pro'
           distribution: goreleaser
@@ -66,7 +66,7 @@ jobs:
         run: sudo apt install sshpass --yes
         
       - name: ZeroTier
-        uses: zerotier/github-action@v1.0.1
+        uses: zerotier/github-action@cace1e426c82cbb90c9f9dc6b9ccd3dd3aed4e0b # v1.0.1
         with:
             network_id: ${{ secrets.ZEROTIER_NETWORK_ID }}
             auth_token: ${{ secrets.ZEROTIER_CENTRAL_TOKEN }}
