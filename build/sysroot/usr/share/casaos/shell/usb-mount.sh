@@ -16,7 +16,7 @@ MOUNT_POINT=$(lsblk -l -p -o name,mountpoint | grep ${DEVICE} | awk '{print $2}'
 
 do_mount() {
 
-  if [ -n "${MOUNT_POINT}" ]; then
+  if [[ -n "${MOUNT_POINT}" ]]; then
     ${log} "Warning: ${DEVICE} is already mounted at ${MOUNT_POINT}"
     exit 1
   fi
@@ -38,7 +38,7 @@ do_mount() {
   DEV_LABEL="${LABEL}"
 
   # Use the device name in case the drive doesn't have label
-  if [ -z ${DEV_LABEL} ]; then
+  if [[ -z ${DEV_LABEL} ]]; then
     DEV_LABEL="${DEVBASE}"
   fi
 
@@ -115,7 +115,7 @@ do_umount() {
     #/bin/kill -9 $(lsof ${MOUNT_POINT})
     umount -l ${DEVICE}
     ${log} "Unmounted ${DEVICE} from ${MOUNT_POINT}"
-    if [ "`ls -A ${MOUNT_POINT}`" = "" ]; then
+    if [[ "`ls -A ${MOUNT_POINT}`" = "" ]]; then
       /bin/rm -fr "${MOUNT_POINT}"
     fi
     sed -i.bak "\@${MOUNT_POINT}@d" /var/log/usb-mount.track
