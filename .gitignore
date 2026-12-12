@@ -45,3 +45,4 @@ CasaOS
 !/codegen/message_bus/
 /codegen/message_bus/*
 !/codegen/message_bus/api.go
+node_modules/
